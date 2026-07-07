@@ -1,0 +1,64 @@
+base: [
+  "./configs/base/detectors/actionformer.yaml",
+  "./configs/base/datasets/thumos_i3d.yaml",
+]
+
+dataset: {
+  common: {
+    data_path: "/home1/caisihang/data/thumos14/i3d_features",
+  }
+}
+
+work_dir: "exps/actionformer_thumos_i3d_test"
+
+random_seed: 42
+
+loader: {
+  train: {batch_size: 2,  num_workers: 1},
+  val: {batch_size: 1, num_workers: 1},
+  test: {batch_size: 1, num_workers: 1},
+}
+
+train: {
+  optimizer: {
+    type: "AdamW", # SGD or AdamW
+    lr: 0.0001,
+    weight_decay: 0.05,
+    paramwise: True,
+  },
+  scheduler: {
+    type: "LinearWarmupCosineAnnealingLR",
+    warmup_epoch: 1,
+    max_epoch: 2,
+  },
+  ema_alpha: 0.999,
+  clip_grad_norm: 1,
+  workflow: {
+    logging_interval: 20,
+    checkpoint_interval: 1,
+    eval_start_epoch: 1,
+    eval_interval: 1,
+  }
+}
+
+
+inference: {
+  load_from_raw_predictions: False,
+  save_raw_prediction: False,
+}
+
+post_processing: {
+  save_predictions: True,
+  nms: {
+    use_soft_nms: True,
+    sigma: 0.5,
+    max_seg_num: 2000,
+    iou_threshold: 0.1,
+    min_score: 0.001,
+    multiclass: True,
+    voting_thresh: 0.7,
+  },
+}
+
+
+

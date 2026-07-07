@@ -1,0 +1,67 @@
+base: [
+  "./configs/base/detectors/actionmamba.yaml",
+  "./configs/base/datasets/thumos_i3d.yaml",
+]
+
+model: {
+  backbone: {in_channels: 1536, input_pdrop: 0.0,},
+  head: {num_classes: 5},
+}
+
+dataset: {
+  common: {
+    anno_file: "data/csg/annotations/csg_2011.json",
+    data_path: "/home1/caisihang/project/csg_tad/data/csg_1213/mae_features_4x_final",
+  }
+}
+
+work_dir: "exps/actionmamba_csg_mae_4x"
+
+random_seed: 42
+
+loader: {
+  train: {batch_size: 2,  num_workers: 1},
+  val: {batch_size: 1, num_workers: 1},
+  test: {batch_size: 1, num_workers: 1},
+}
+
+train: {
+  optimizer: {
+    type: "AdamW", # SGD or AdamW
+    lr: 0.0002,
+    weight_decay: 0.05,
+    paramwise: True,
+  },
+  scheduler: {
+    type: "LinearWarmupCosineAnnealingLR",
+    warmup_epoch: 5,
+    max_epoch: 35,
+  },
+  ema_alpha: 0.999,
+  clip_grad_norm: 1,
+  workflow: {
+    logging_interval: 100,
+    checkpoint_interval: 1,
+    eval_start_epoch: 1,
+    eval_interval: 1,
+  }
+}
+
+
+inference: {
+  load_from_raw_predictions: False,
+  save_raw_prediction: False,
+}
+
+post_processing: {
+  save_predictions: True,
+  nms: {
+    use_soft_nms: True,
+    sigma: 0.5,
+    max_seg_num: 2000,
+    iou_threshold: 0.1,
+    min_score: 0.001,
+    multiclass: True,
+    voting_thresh: 0.7,
+  },
+}

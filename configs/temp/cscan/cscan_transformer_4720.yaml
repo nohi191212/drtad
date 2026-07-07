@@ -1,0 +1,70 @@
+base: [
+  "./configs/base/detectors/cscan_transformer.yaml",
+  "./configs/base/datasets/thumos_i3d.yaml",
+  "./configs/serverchan/sendkey.yaml",
+]
+
+model: {
+  backbone: {in_channels: 1536, input_pdrop: 0.0,},
+  head: {type: AdaptiveDynamicThreshLocHead, 
+      num_classes: 5, act_cfg: {type: "swish"}, num_loc_intervals: 200, scale: 5.0, 
+      cls_to_reg_type: "cross_attn_v1", merge_idxs: [1]},
+}
+
+dataset: {
+  common: {
+    anno_file: "data/csg/annotations/csg_4720.json",
+    data_path: "data/csg/mae_features_4x_bottom_yolo11",
+  }
+}
+
+work_dir: "exps/cscan_transformer_4720"
+
+random_seed: 42
+
+loader: {
+  train: {batch_size: 2,  num_workers: 1},
+  val: {batch_size: 1, num_workers: 1},
+  test: {batch_size: 1, num_workers: 1},
+}
+
+train: {
+  optimizer: {
+    type: "AdamW", # SGD or AdamW
+    lr: 0.0002,
+    weight_decay: 0.05,
+    paramwise: True,
+  },
+  scheduler: {
+    type: "LinearWarmupCosineAnnealingLR",
+    warmup_epoch: 5,
+    max_epoch: 100,
+  },
+  ema_alpha: 0.999,
+  clip_grad_norm: 1,
+  workflow: {
+    logging_interval: 10,
+    checkpoint_interval: 1,
+    eval_start_epoch: 0,
+    eval_interval: 1,
+  }
+}
+
+
+inference: {
+  load_from_raw_predictions: False,
+  save_raw_prediction: False,
+}
+
+post_processing: {
+  save_predictions: True,
+  nms: {
+    use_soft_nms: True,
+    sigma: 0.5,
+    max_seg_num: 2000,
+    iou_threshold: 0.1,
+    min_score: 0.1,
+    multiclass: True,
+    voting_thresh: 0.7,
+  },
+}

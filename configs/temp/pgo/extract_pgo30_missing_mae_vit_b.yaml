@@ -1,0 +1,10 @@
+extract_cfg:
+  video_input: "data/pgo_sample30/videos_missing_anno_features.txt"
+  feat_dir: "data/pgo_sample30/mae_features_vit_b_fullid"
+  mae_type: "vit_base_patch16_224"
+  mae_ckpt: "weights/vit_b_k710_dl_from_giant.pth"
+  yolo_model: "weights/yolo11m_finetune.pt"
+  feat_stride: 4
+  num_frames: 16
+  downsample_rate: 4
+  n_process_per_gpu: 2

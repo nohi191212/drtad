@@ -1,0 +1,63 @@
+base:
+- ./configs/base/detectors/cscan_transformer.yaml
+- ./configs/base/datasets/powergrid_mae.yaml
+model:
+  backbone:
+    in_channels: 1536
+    input_pdrop: 0.0
+  head:
+    num_classes: 5
+  type: CSCANTransformer
+dataset:
+  common:
+    anno_file: data/pgo_sample30/annotations/pgo_sample30_source_b2.json
+    data_path: data/pgo_sample30/mae_features_vit_b_fullid
+    feature_stride: 4
+    sample_stride: 1
+    offset_frames: 8
+  test:
+    subset_name: testing
+  evaluation:
+    subset: testing
+work_dir: exps/pgo/cscan_transformer_pgo_sample30_source_b2
+random_seed: 42
+loader:
+  train:
+    batch_size: 8
+    num_workers: 1
+  val:
+    batch_size: 8
+    num_workers: 1
+  test:
+    batch_size: 8
+    num_workers: 1
+train:
+  optimizer:
+    type: AdamW
+    lr: 0.0002
+    weight_decay: 0.05
+    paramwise: true
+  scheduler:
+    type: LinearWarmupCosineAnnealingLR
+    warmup_epoch: 1
+    max_epoch: 10
+  ema_alpha: 0.98
+  clip_grad_norm: 1
+  workflow:
+    logging_interval: 100
+    checkpoint_interval: 1
+    eval_start_epoch: 5
+    eval_interval: 5
+inference:
+  load_from_raw_predictions: false
+  save_raw_prediction: false
+post_processing:
+  save_predictions: true
+  nms:
+    use_soft_nms: true
+    sigma: 0.5
+    max_seg_num: 2000
+    iou_threshold: 0.1
+    min_score: 0.001
+    multiclass: true
+    voting_thresh: 0.7

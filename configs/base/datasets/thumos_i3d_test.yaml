@@ -1,0 +1,52 @@
+dataset: {
+    type: "ThumosPaddingDataset",
+    _define: {
+        trunc_len: &trunc_len 2304,
+    },
+    common: {
+        anno_file: &anno "data/thumos/annotations/thumos_14_anno.json",
+        data_path: "data/thumos14/features/i3d_actionformer_stride4_thumos/",
+        filter_gt: False,
+        feature_stride: 4,
+        sample_stride: 1,
+        offset_frames: 8,
+    },
+    train: {
+        subset_name: &train_subset "training",
+        test_mode: False,
+        pipeline: [
+            {type: "LoadFeats", feat_format: "npy"},
+            {type: "ConvertToTensor", keys: ["feats", "gt_segments", "gt_labels"]},
+            {type: "RandomTrunc", trunc_len: *trunc_len, trunc_thresh: 0.5, crop_ratio: [0.9, 1.0]},
+            {type: "Rearrange", keys: ["feats"], ops: "t c -> c t"},
+            {type: "Augmentation", inputs: "feats", p_drop: 0.01, p_drop_t: 0.1, noise: 0.005},
+            {type: "Collect", inputs: "feats", keys: ["masks", "gt_segments", "gt_labels"]},
+        ]
+    },
+    val: {
+        subset_name: &val_subset "validation",
+        test_mode: False,
+        pipeline: [
+            {type: "LoadFeats", feat_format: "npy"},
+            {type: "ConvertToTensor", keys: ["feats", "gt_segments", "gt_labels"]},
+            {type: "Rearrange", keys: ["feats"], ops: "t c -> c t"},
+            {type: "Collect", inputs: "feats", keys: ["masks", "gt_segments", "gt_labels"]},
+        ]
+    },
+    test: {
+        subset_name: &test_subset "test",
+        test_mode: True,
+        pipeline: [
+            {type: "LoadFeats", feat_format: "npy"},
+            {type: "ConvertToTensor", keys: ["feats"]},
+            {type: "Rearrange", keys: ["feats"], ops: "t c -> c t"},
+            {type: "Collect", inputs: "feats", keys: ["masks"]},
+        ]
+    },
+    evaluation: {
+        type: "mAP",
+        subset: *test_subset,
+        tiou_thresholds: [0.3, 0.4, 0.5, 0.6, 0.7],
+        ground_truth_filename: *anno,
+    }
+}

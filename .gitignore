@@ -1,0 +1,7 @@
+weights/
+data/
+exps/
+packages/
+logs/
+git_repo_key
+git_repo_key.pub

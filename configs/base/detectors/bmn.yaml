@@ -1,0 +1,50 @@
+random_seed: 42
+
+# network architecture
+model: {
+  type: "BMN",
+  neck: {
+    type: "ConvSingleProj",
+    in_channels: 400,
+    out_channels: 256,
+    num_convs: 2,
+    conv_cfg: {groups: 4},
+  },
+  head: {
+    tem_head: {
+      type: "TemporalEvaluationHead",
+      in_channels: 256,
+      num_classes: 2,
+      conv_cfg: {groups: 4},
+      loss: {pos_thresh: 0.5, gt_type: ["startness", "endness"]},
+    },
+    pem_head: {
+      type: "StandardProposalMapHead",
+      proposal_generator: {
+        type: "DenseProposalMap",
+        tscale: 128,
+        dscale: 128
+      },
+      proposal_roi_extractor: {
+        type: "BMNExtractor",
+        in_channels: 256,
+        roi_channels: 512,
+        out_channels: 128,
+        tscale: 128,
+        dscale: 128,
+        prop_extend_ratio: 0.5,
+      },
+      proposal_head: {
+        type: "PEMHead",
+        in_channels: 128,
+        feat_channels: 128,
+        num_convs: 2,
+        num_classes: 2,
+        loss: {
+          cls_loss: {type: "BalancedBCELoss", pos_thresh: 0.9},
+          reg_loss: {type: "BalancedL2Loss", high_thresh: 0.7, low_thresh: 0.3, weight: 5.0},
+        },
+      },
+    },
+  },
+}

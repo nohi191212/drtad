@@ -1,0 +1,15 @@
+output_dir: outputs/stream_infer
+
+object_detector: weights/yolo11m_6cls.pt
+object_detector_line: weights/yolo11m_obb_line.pt
+od_conf_thres: 0.20
+
+video_encoder_type: vit_base_patch16_224
+video_encoder: weights/vit_b_k710_dl_from_giant.pth
+
+base_config: configs/temp/cscan/cscan_transformer_4019.yaml
+action_detector: weights/cscan_transformer_4720_0.5988.pth
+ad_conf_thres: 0.15
+
+downsample_rate: 4
+visualize: True
